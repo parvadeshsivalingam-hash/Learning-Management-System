@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${assignment.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a th:href="@{/student/courses/{id}(id=${course.id})}" th:text="${course.title}">Course</a></li>
+            <li class="breadcrumb-item active">Assignment</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Assignment</span>
+                        <h1 class="h3 fw-bold mb-0 mt-1" th:text="${assignment.title}">Assignment</h1>
+                    </div>
+                    <span class="badge-soft badge-soft-gold" th:text="${assignment.maxMarks} + ' marks'">100 marks</span>
+                </div>
+                <div class="panel-body">
+                    <div class="d-flex flex-wrap gap-3 small text-muted-2 mb-4">
+                        <span><i class="bi bi-book me-1"></i><span th:text="${course.title}">Course</span></span>
+                        <span><i class="bi bi-calendar-event me-1"></i>Due <strong th:text="${#temporals.format(assignment.dueDate, 'dd MMM yyyy, HH:mm')}">date</strong></span>
+                        <span th:if="${assignment.overdue}" class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>Past due</span>
+                    </div>
+                    <div class="lesson-content" th:text="${assignment.description}">Description</div>
+                </div>
+            </div>
+
+            <div class="panel mt-4" th:if="${submission != null}">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-file-earmark-check text-gold me-2"></i>Your submission</h2>
+                    <span class="badge-soft" th:classappend="${submission.graded} ? 'badge-soft-success' : 'badge-soft-gold'"
+                          th:text="${submission.graded ? 'Graded' : 'Submitted'}">Submitted</span>
+                </div>
+                <div class="panel-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border rounded-3 p-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-file-earmark-arrow-down fs-3 text-gold"></i>
+                            <div>
+                                <div class="fw-semibold" th:text="${submission.fileName}">File</div>
+                                <div class="small text-muted-2"
+                                     th:text="${submission.readableSize} + ' · submitted ' + ${#temporals.format(submission.submittedAt, 'dd MMM yyyy, HH:mm')}">Details</div>
+                            </div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-navy" th:href="@{/files/submissions/{id}(id=${submission.id})}">
+                            <i class="bi bi-download me-1"></i>Download
+                        </a>
+                    </div>
+
+                    <div th:if="${submission.graded}" class="alert alert-success">
+                        <div class="d-flex justify-content-between">
+                            <strong>Marks awarded</strong>
+                            <strong th:text="${submission.marks} + ' / ' + ${assignment.maxMarks}">0 / 100</strong>
+                        </div>
+                        <hr>
+                        <div class="small">
+                            <strong>Instructor feedback:</strong>
+                            <span th:text="${submission.feedback != null and !submission.feedback.isBlank() ? submission.feedback : 'No written feedback provided.'}">Feedback</span>
+                        </div>
+                        <div class="small text-muted-2 mt-2"
+                             th:text="'Graded ' + ${#temporals.format(submission.gradedAt, 'dd MMM yyyy, HH:mm')} + ' by ' + ${submission.gradedBy.fullName}">Graded</div>
+                    </div>
+                    <div th:unless="${submission.graded}" class="alert alert-info small mb-0">
+                        Your submission is waiting to be graded. You may replace it until the due date.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel sticky-lg-top" style="top: 90px;">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-cloud-arrow-up text-gold me-2"></i>
+                        <span th:text="${submission == null ? 'Submit work' : 'Replace submission'}">Submit work</span>
+                    </h2>
+                </div>
+                <div class="panel-body">
+                    <div th:if="${submission != null and submission.graded}" class="alert alert-warning small mb-0">
+                        This submission has been graded and can no longer be replaced.
+                    </div>
+                    <div th:if="${assignment.overdue and submission == null}" class="alert alert-danger small mb-0">
+                        The due date has passed. Late submissions are not accepted.
+                    </div>
+                    <form th:if="${(submission == null or not submission.graded) and not (assignment.overdue and submission == null)}"
+                          th:action="@{/student/assignments/{id}/submit(id=${assignment.id})}"
+                          method="post" enctype="multipart/form-data">
+                        <label class="form-label" for="file">Choose a file</label>
+                        <input class="form-control" id="file" name="file" type="file" required>
+                        <div class="form-text">Maximum 20 MB. PDF, DOCX, ZIP, images and source files are accepted.</div>
+                        <button class="btn btn-gold w-100 mt-3" type="submit">
+                            <i class="bi bi-upload me-1"></i>Upload submission
+                        </button>
+                    </form>
+                    <hr>
+                    <div class="small text-muted-2">
+                        <div><i class="bi bi-calendar3 me-1"></i>Due: <span th:text="${#temporals.format(assignment.dueDate, 'dd MMM yyyy, HH:mm')}">date</span></div>
+                        <div class="mt-1"><i class="bi bi-award me-1"></i>Maximum marks: <span th:text="${assignment.maxMarks}">100</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

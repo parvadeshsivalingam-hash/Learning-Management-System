@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${course.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a th:href="@{/instructor/courses}">My courses</a></li>
+            <li class="breadcrumb-item active" th:text="${course.title}">Course</li>
+        </ol>
+    </nav>
+
+    <div class="panel p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="badge-soft" th:text="${course.category}">Category</span>
+                    <span class="badge-soft badge-soft-gold" th:text="${course.level}">Level</span>
+                    <span class="badge-soft" th:classappend="${course.published} ? 'badge-soft-success' : 'badge-soft-gold'"
+                          th:text="${course.published ? 'Published' : 'Draft'}">Draft</span>
+                </div>
+                <h1 class="section-title h2 mb-2" th:text="${course.title}">Course</h1>
+                <p class="text-muted-2 mb-0" th:text="${#strings.abbreviate(course.description, 240)}">Description</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-navy" th:href="@{/instructor/courses/{id}/edit(id=${course.id})}">
+                    <i class="bi bi-pencil me-1"></i>Edit details
+                </a>
+                <a class="btn btn-light border" th:if="${course.published}" target="_blank"
+                   th:href="@{/courses/{id}(id=${course.id})}"><i class="bi bi-box-arrow-up-right me-1"></i>Public page</a>
+                <form th:if="${not course.published}" th:action="@{/instructor/courses/{id}/request-publish(id=${course.id})}"
+                      method="post" data-confirm="Send this course to the administrator for review?">
+                    <button class="btn btn-gold" type="submit"><i class="bi bi-send me-1"></i>Request review</button>
+                </form>
+            </div>
+        </div>
+        <hr>
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-2">
+                <div class="fw-bold fs-5" th:text="${#lists.size(lessons)}">0</div>
+                <div class="small text-muted-2">Lessons</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="fw-bold fs-5" th:text="${#lists.size(materials)}">0</div>
+                <div class="small text-muted-2">Materials</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="fw-bold fs-5" th:text="${#lists.size(quizzes)}">0</div>
+                <div class="small text-muted-2">Quizzes</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="fw-bold fs-5" th:text="${#lists.size(assignments)}">0</div>
+                <div class="small text-muted-2">Assignments</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="fw-bold fs-5" th:text="${#lists.size(enrollments)}">0</div>
+                <div class="small text-muted-2">Students</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="fw-bold fs-5" th:text="${#lists.size(announcements)}">0</div>
+                <div class="small text-muted-2">Announcements</div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills flex-wrap gap-2 mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-lessons" type="button" role="tab">
+                <i class="bi bi-collection-play me-1"></i>Lessons
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-materials" type="button" role="tab">
+                <i class="bi bi-folder me-1"></i>Materials
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-quizzes" type="button" role="tab">
+                <i class="bi bi-patch-question me-1"></i>Quizzes
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-assignments" type="button" role="tab">
+                <i class="bi bi-file-earmark-check me-1"></i>Assignments
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-announcements" type="button" role="tab">
+                <i class="bi bi-megaphone me-1"></i>Announcements
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-students" type="button" role="tab">
+                <i class="bi bi-people me-1"></i>Students
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-lessons" role="tabpanel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0">Lessons</h2>
+                    <a class="btn btn-sm btn-navy" th:href="@{/instructor/courses/{id}/lessons/new(id=${course.id})}">
+                        <i class="bi bi-plus-lg me-1"></i>Add lesson
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>#</th><th>Title</th><th>Status</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="lesson : ${lessons}">
+                            <td class="text-muted-2" th:text="${lesson.orderIndex}">1</td>
+                            <td class="fw-semibold small" th:text="${lesson.title}">Lesson</td>
+                            <td>
+                                <span class="badge-soft" th:classappend="${lesson.published} ? 'badge-soft-success' : 'badge-soft-gold'"
+                                      th:text="${lesson.published ? 'Published' : 'Hidden'}">Published</span>
+                            </td>
+                            <td class="small text-muted-2" th:text="${#temporals.format(lesson.createdAt, 'dd MMM yyyy')}">Date</td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    <a class="btn btn-sm btn-light border" th:href="@{/instructor/lessons/{id}/edit(id=${lesson.id})}">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form th:action="@{/instructor/lessons/{id}/delete(id=${lesson.id})}" method="post"
+                                          data-confirm="Delete this lesson? Student progress for this lesson will be lost.">
+                                        <button class="btn btn-sm btn-light border text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lessons)}">
+                            <td colspan="5" class="text-center text-muted-2 py-4">No lessons yet. Add your first lesson.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-materials" role="tabpanel">
+            <div class="panel mb-4">
+                <div class="panel-header"><h2 class="h5 fw-bold mb-0">Upload study material</h2></div>
+                <div class="panel-body">
+                    <form th:action="@{/instructor/courses/{id}/materials(id=${course.id})}" method="post" enctype="multipart/form-data"
+                          class="row g-3 align-items-end">
+                        <div class="col-md-9">
+                            <label class="form-label" for="materialFile">File</label>
+                            <input class="form-control" id="materialFile" name="file" type="file" required>
+                            <div class="form-text">Maximum 20 MB. Executable and script files are blocked.</div>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-navy w-100" type="submit"><i class="bi bi-upload me-1"></i>Upload</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h2 class="h5 fw-bold mb-0">Course materials</h2></div>
+                <div class="list-group list-group-flush">
+                    <div th:each="material : ${materials}" class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-file-earmark-arrow-down fs-4 text-gold"></i>
+                            <div>
+                                <div class="fw-semibold small" th:text="${material.fileName}">File</div>
+                                <div class="text-muted-2" style="font-size: .74rem;"
+                                     th:text="${material.readableSize} + ' · ' + ${#temporals.format(material.uploadedAt, 'dd MMM yyyy')}">Details</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a class="btn btn-sm btn-light border" th:href="@{/files/materials/{id}(id=${material.id})}"><i class="bi bi-download"></i></a>
+                            <form th:action="@{/instructor/materials/{id}/delete(id=${material.id})}" method="post"
+                                  data-confirm="Delete this material file?">
+                                <button class="btn btn-sm btn-light border text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(materials)}" class="empty-state py-4">
+                        <i class="bi bi-folder"></i>
+                        <p class="mb-0">No materials uploaded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-quizzes" role="tabpanel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0">Quizzes</h2>
+                    <a class="btn btn-sm btn-navy" th:href="@{/instructor/courses/{id}/quizzes/new(id=${course.id})}">
+                        <i class="bi bi-plus-lg me-1"></i>Add quiz
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Quiz</th><th>Questions</th><th>Duration</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="quiz : ${quizzes}">
+                            <td class="fw-semibold small" th:text="${quiz.title}">Quiz</td>
+                            <td class="small" th:text="${questionCounts[quiz.id]}">0</td>
+                            <td class="small text-muted-2" th:text="${quiz.durationMinutes} + ' min'">15 min</td>
+                            <td>
+                                <span class="badge-soft" th:classappend="${quiz.published} ? 'badge-soft-success' : 'badge-soft-gold'"
+                                      th:text="${quiz.published ? 'Published' : 'Draft'}">Draft</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    <a class="btn btn-sm btn-navy" th:href="@{/instructor/quizzes/{id}(id=${quiz.id})}">Manage</a>
+                                    <a class="btn btn-sm btn-light border" th:href="@{/instructor/quizzes/{id}/edit(id=${quiz.id})}"><i class="bi bi-pencil"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(quizzes)}">
+                            <td colspan="5" class="text-center text-muted-2 py-4">No quizzes yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-assignments" role="tabpanel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0">Assignments</h2>
+                    <a class="btn btn-sm btn-navy" th:href="@{/instructor/courses/{id}/assignments/new(id=${course.id})}">
+                        <i class="bi bi-plus-lg me-1"></i>Add assignment
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Assignment</th><th>Due</th><th>Marks</th><th>Submissions</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="assignment : ${assignments}">
+                            <td class="fw-semibold small" th:text="${assignment.title}">Assignment</td>
+                            <td class="small text-muted-2" th:text="${#temporals.format(assignment.dueDate, 'dd MMM yyyy, HH:mm')}">Due</td>
+                            <td class="small" th:text="${assignment.maxMarks}">100</td>
+                            <td class="small">
+                                <span th:text="${submissionCounts[assignment.id]}">0</span> submitted
+                                <span class="badge-soft badge-soft-gold ms-1" th:if="${pendingCounts[assignment.id] > 0}"
+                                      th:text="${pendingCounts[assignment.id]} + ' to grade'">0</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    <a class="btn btn-sm btn-navy" th:href="@{/instructor/assignments/{id}/submissions(id=${assignment.id})}">Submissions</a>
+                                    <a class="btn btn-sm btn-light border" th:href="@{/instructor/assignments/{id}/edit(id=${assignment.id})}"><i class="bi bi-pencil"></i></a>
+                                    <form th:action="@{/instructor/assignments/{id}/delete(id=${assignment.id})}" method="post"
+                                          data-confirm="Delete this assignment and all student submissions?">
+                                        <button class="btn btn-sm btn-light border text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(assignments)}">
+                            <td colspan="5" class="text-center text-muted-2 py-4">No assignments yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-announcements" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="panel">
+                        <div class="panel-header"><h2 class="h5 fw-bold mb-0">Post an announcement</h2></div>
+                        <div class="panel-body">
+                            <form th:action="@{/instructor/courses/{id}/announcements(id=${course.id})}" method="post"
+                                  th:object="${announcementForm}">
+                                <div class="mb-3">
+                                    <label class="form-label" for="announcementTitle">Title</label>
+                                    <input class="form-control" id="announcementTitle" type="text" th:field="*{title}"
+                                           placeholder="e.g. Live doubt session on Saturday">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="announcementMessage">Message</label>
+                                    <textarea class="form-control" id="announcementMessage" rows="5" th:field="*{message}"
+                                              placeholder="Share the details with your students."></textarea>
+                                </div>
+                                <button class="btn btn-navy w-100" type="submit"><i class="bi bi-megaphone me-1"></i>Post announcement</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="panel">
+                        <div class="panel-header"><h2 class="h5 fw-bold mb-0">Posted announcements</h2></div>
+                        <div class="list-group list-group-flush">
+                            <div th:each="announcement : ${announcements}" class="list-group-item">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <div class="fw-semibold small" th:text="${announcement.title}">Title</div>
+                                    <form th:action="@{/instructor/announcements/{id}/delete(id=${announcement.id})}" method="post"
+                                          data-confirm="Delete this announcement?">
+                                        <button class="btn btn-sm btn-link text-danger p-0" type="submit"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                                <div class="small text-muted-2 mb-1" th:text="${announcement.message}">Message</div>
+                                <div class="text-muted-2" style="font-size: .72rem;"
+                                     th:text="${#temporals.format(announcement.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                            </div>
+                            <div th:if="${#lists.isEmpty(announcements)}" class="empty-state py-4">
+                                <i class="bi bi-megaphone"></i>
+                                <p class="mb-0">No announcements posted yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-students" role="tabpanel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0">Enrolled students</h2>
+                    <span class="badge-soft" th:text="${#lists.size(enrollments)} + ' students'">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Student</th><th>Email</th><th>Enrolled</th><th>Progress</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="enrollment : ${enrollments}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar avatar-sm" th:text="${enrollment.student.initials}">AS</span>
+                                    <span class="fw-semibold small" th:text="${enrollment.student.fullName}">Student</span>
+                                </div>
+                            </td>
+                            <td class="small text-muted-2" th:text="${enrollment.student.email}">Email</td>
+                            <td class="small text-muted-2" th:text="${#temporals.format(enrollment.enrolledAt, 'dd MMM yyyy')}">Date</td>
+                            <td style="min-width: 130px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 6px;">
+                                        <div class="progress-bar" th:style="'width:' + ${enrollment.progress} + '%'"></div>
+                                    </div>
+                                    <span class="small" th:text="${enrollment.progress} + '%'">0%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge-soft" th:classappend="${enrollment.progress >= 100} ? 'badge-soft-success' : 'badge-soft-gold'"
+                                      th:text="${enrollment.progress >= 100 ? 'Completed' : 'Active'}">Active</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(enrollments)}">
+                            <td colspan="5" class="text-center text-muted-2 py-4">No students enrolled yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

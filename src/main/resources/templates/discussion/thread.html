@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${thread.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item">
+                <a th:href="@{/courses/{id}/discussions(id=${course.id})}" th:text="${course.title}">Course</a>
+            </li>
+            <li class="breadcrumb-item"><a th:href="@{/courses/{id}/discussions(id=${course.id})}">Discussions</a></li>
+            <li class="breadcrumb-item active">Thread</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-9">
+            <div class="panel mb-4">
+                <div class="panel-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="avatar avatar-lg" th:text="${thread.author.initials}">AS</span>
+                            <div>
+                                <h1 class="h4 fw-bold mb-1" th:text="${thread.title}">Thread title</h1>
+                                <div class="small text-muted-2">
+                                    <span th:text="${thread.author.fullName}">Author</span> ·
+                                    <span th:text="${#temporals.format(thread.createdAt, 'dd MMM yyyy, HH:mm')}">date</span>
+                                </div>
+                            </div>
+                        </div>
+                        <form th:if="${thread.author.id == currentUser.id or currentUser.role.name() == 'ADMIN' or thread.course.instructor.id == currentUser.id}"
+                              th:action="@{/courses/{courseId}/discussions/{threadId}/delete(courseId=${course.id}, threadId=${thread.id})}"
+                              method="post" data-confirm="Delete this discussion and all replies?">
+                            <button class="btn btn-sm btn-light border text-danger" type="submit">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+                    <div class="lesson-content" th:text="${thread.body}">Thread body</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-chat-left-text text-gold me-2"></i>Replies</h2>
+                    <span class="badge-soft" th:text="${#lists.size(replies)} + ' replies'">0 replies</span>
+                </div>
+                <div class="panel-body d-grid gap-3">
+                    <div th:each="reply : ${replies}" class="border rounded-4 p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar avatar-sm" th:text="${reply.author.initials}">AS</span>
+                                <div>
+                                    <div class="fw-semibold small" th:text="${reply.author.fullName}">Author</div>
+                                    <div class="text-muted-2" style="font-size: .72rem;"
+                                         th:text="${#temporals.format(reply.createdAt, 'dd MMM yyyy, HH:mm')}">date</div>
+                                </div>
+                            </div>
+                            <span class="badge-soft" th:if="${reply.author.id == thread.course.instructor.id}">Instructor</span>
+                        </div>
+                        <div class="small" style="white-space: pre-line;" th:text="${reply.body}">Reply</div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(replies)}" class="empty-state py-4">
+                        <i class="bi bi-chat"></i>
+                        <p class="mb-0">No replies yet. Add the first one below.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel mt-4">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-reply text-gold me-2"></i>Your reply</h2>
+                </div>
+                <div class="panel-body">
+                    <form th:action="@{/courses/{courseId}/discussions/{threadId}/reply(courseId=${course.id}, threadId=${thread.id})}"
+                          th:object="${replyForm}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="body">Message</label>
+                            <textarea class="form-control" id="body" rows="5" th:field="*{body}"
+                                      th:classappend="${#fields.hasErrors('body')} ? 'is-invalid'"
+                                      placeholder="Write a helpful reply..."></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></div>
+                        </div>
+                        <button class="btn btn-navy" type="submit"><i class="bi bi-send me-1"></i>Post reply</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="panel">
+                <div class="panel-header"><h2 class="h6 fw-bold mb-0">About this thread</h2></div>
+                <div class="panel-body d-grid gap-3 small">
+                    <div>
+                        <div class="text-muted-2">Course</div>
+                        <a class="fw-semibold" th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.title}">Course</a>
+                    </div>
+                    <div>
+                        <div class="text-muted-2">Started by</div>
+                        <div class="fw-semibold" th:text="${thread.author.fullName}">Author</div>
+                    </div>
+                    <div>
+                        <div class="text-muted-2">Instructor</div>
+                        <div class="fw-semibold" th:text="${course.instructor.fullName}">Instructor</div>
+                    </div>
+                    <a class="btn btn-light border w-100" th:href="@{/courses/{id}/discussions(id=${course.id})}">
+                        <i class="bi bi-arrow-left me-1"></i>All discussions
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

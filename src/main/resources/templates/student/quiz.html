@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${quiz.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    <a class="small text-muted-2" th:href="@{/student/courses/{id}(id=${course.id})}">
+                        <i class="bi bi-arrow-left me-1"></i><span th:text="${course.title}">Course</span>
+                    </a>
+                    <h1 class="section-title h2 mt-2 mb-1" th:text="${quiz.title}">Quiz</h1>
+                    <p class="text-muted-2 mb-0" th:text="${quiz.description}">Description</p>
+                </div>
+                <div class="text-end">
+                    <span id="quiz-timer" class="badge bg-navy fs-6 px-3 py-2"
+                          th:attr="data-remaining=${remainingSeconds}">--:--</span>
+                    <div class="small text-muted-2 mt-1" th:text="${quiz.durationMinutes} + ' minute limit'">15 minute limit</div>
+                </div>
+            </div>
+
+            <div class="panel p-3 mb-4">
+                <div class="d-flex flex-wrap gap-3 small">
+                    <span><i class="bi bi-patch-question text-gold me-1"></i><strong th:text="${#lists.size(questions)}">0</strong> questions</span>
+                    <span><i class="bi bi-list-ol text-gold me-1"></i>One correct option per question</span>
+                    <span><i class="bi bi-info-circle text-gold me-1"></i>You need 50% to pass</span>
+                </div>
+            </div>
+
+            <form th:action="@{/student/quizzes/{id}/submit(id=${quiz.id})}" method="post"
+                  id="quiz-form" data-confirm="Submit your quiz now? You cannot change answers after submitting.">
+                <div th:each="q, stat : ${questions}" class="panel mb-4">
+                    <div class="panel-body">
+                        <div class="d-flex justify-content-between gap-2 mb-3">
+                            <h2 class="h6 fw-bold mb-0">
+                                <span class="badge-soft me-2" th:text="${stat.count}">1</span>
+                                <span th:text="${q.questionText}">Question</span>
+                            </h2>
+                            <span class="badge-soft badge-soft-gold text-nowrap" th:text="${q.marks} + ' marks'">1 mark</span>
+                        </div>
+                        <label class="quiz-option">
+                            <input type="radio" th:name="|q_${q.id}|" value="A">
+                            <strong>A.</strong> <span th:text="${q.optionA}">Option A</span>
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" th:name="|q_${q.id}|" value="B">
+                            <strong>B.</strong> <span th:text="${q.optionB}">Option B</span>
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" th:name="|q_${q.id}|" value="C">
+                            <strong>C.</strong> <span th:text="${q.optionC}">Option C</span>
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" th:name="|q_${q.id}|" value="D">
+                            <strong>D.</strong> <span th:text="${q.optionD}">Option D</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel p-3 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-5">
+                    <span class="small text-muted-2"><i class="bi bi-shield-check me-1"></i>Your answers are graded automatically.</span>
+                    <button class="btn btn-gold px-4" type="submit"><i class="bi bi-send me-1"></i>Submit quiz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

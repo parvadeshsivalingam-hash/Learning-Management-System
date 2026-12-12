@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Discussion')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/courses/{id}/discussions(id=${course.id})}" th:text="${course.title}">Course</a>
+                    </li>
+                    <li class="breadcrumb-item active">New discussion</li>
+                </ol>
+            </nav>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h1 class="h4 fw-bold mb-0">Start a discussion</h1>
+                    <span class="badge-soft" th:text="${course.title}">Course</span>
+                </div>
+                <div class="panel-body">
+                    <form th:action="@{/courses/{id}/discussions(id=${course.id})}" th:object="${threadForm}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Title</label>
+                            <input class="form-control" id="title" type="text" th:field="*{title}"
+                                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                                   placeholder="Summarise your question or topic">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="body">Message</label>
+                            <textarea class="form-control" id="body" rows="8" th:field="*{body}"
+                                      th:classappend="${#fields.hasErrors('body')} ? 'is-invalid'"
+                                      placeholder="Describe what you would like to discuss. Include what you have tried so far."></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></div>
+                        </div>
+                        <div class="alert alert-light border small">
+                            <i class="bi bi-info-circle text-gold me-1"></i>
+                            Your instructor and enrolled classmates will be able to reply.
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-navy" type="submit"><i class="bi bi-send me-1"></i>Post discussion</button>
+                            <a class="btn btn-light border" th:href="@{/courses/{id}/discussions(id=${course.id})}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

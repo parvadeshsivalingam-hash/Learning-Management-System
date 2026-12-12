@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${courseId == null ? 'New Course' : 'Edit Course'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/instructor/courses}">My courses</a></li>
+                    <li class="breadcrumb-item active" th:text="${courseId == null ? 'New course' : 'Edit course'}">New course</li>
+                </ol>
+            </nav>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h1 class="h4 fw-bold mb-0" th:text="${courseId == null ? 'Create a new course' : 'Edit course details'}">Course</h1>
+                    <span class="badge-soft badge-soft-gold">Draft workflow</span>
+                </div>
+                <div class="panel-body">
+                    <form th:action="${courseId == null} ? @{/instructor/courses} : @{/instructor/courses/{id}(id=${courseId})}"
+                          th:object="${courseForm}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Course title</label>
+                            <input class="form-control" id="title" type="text" th:field="*{title}"
+                                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                                   placeholder="e.g. Java & Spring Boot Full Stack">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" id="description" rows="5" th:field="*{description}"
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                      placeholder="What will students learn? Mention the projects and outcomes."></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="category">Category</label>
+                                <input class="form-control" id="category" type="text" th:field="*{category}"
+                                       th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'"
+                                       placeholder="Programming">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="level">Level</label>
+                                <select class="form-select" id="level" th:field="*{level}">
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="durationHours">Duration (hours)</label>
+                                <input class="form-control" id="durationHours" type="number" min="1" max="500"
+                                       th:field="*{durationHours}"
+                                       th:classappend="${#fields.hasErrors('durationHours')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('durationHours')}" th:errors="*{durationHours}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label" for="thumbnailUrl">Thumbnail URL <span class="text-muted-2 fw-normal">(optional)</span></label>
+                            <input class="form-control" id="thumbnailUrl" type="url" th:field="*{thumbnailUrl}"
+                                   placeholder="https://example.com/course-cover.jpg">
+                        </div>
+
+                        <div class="alert alert-light border small">
+                            <i class="bi bi-info-circle text-gold me-1"></i>
+                            New courses are created as drafts. Add lessons, quizzes and assignments, then request
+                            administrator approval from the course workspace.
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-navy" type="submit">
+                                <i class="bi bi-check2 me-1"></i><span th:text="${courseId == null ? 'Create course' : 'Save changes'}">Save</span>
+                            </button>
+                            <a class="btn btn-light border" th:href="@{/instructor/courses}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

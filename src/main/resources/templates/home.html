@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="hero">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="eyebrow text-gold">Learn. Practice. Get certified.</span>
+                <h1 class="display-5 mt-3 mb-3">
+                    A modern learning platform for ambitious students.
+                </h1>
+                <p class="lead mb-4">
+                    Structured courses, hands-on assignments, timed quizzes and verifiable certificates —
+                    all in one place. Built as a complete Java and Spring Boot project.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-gold btn-lg px-4" th:href="@{/courses}">
+                        <i class="bi bi-compass me-2"></i>Explore courses
+                    </a>
+                    <a sec:authorize="isAnonymous()" class="btn btn-outline-light btn-lg px-4" th:href="@{/register}">
+                        Create free account
+                    </a>
+                    <a sec:authorize="isAuthenticated()" class="btn btn-outline-light btn-lg px-4" th:href="@{/dashboard}">
+                        Go to dashboard
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="row g-4">
+                    <div class="col-6">
+                        <div class="hero-stat">
+                            <strong th:text="${publishedCourses}">0</strong>
+                            <span>Published courses</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hero-stat">
+                            <strong th:text="${students}">0</strong>
+                            <span>Active learners</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hero-stat">
+                            <strong th:text="${instructors}">0</strong>
+                            <span>Expert instructors</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hero-stat">
+                            <strong>100%</strong>
+                            <span>Project-based learning</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="eyebrow">Featured</span>
+                <h2 class="section-title h3 mb-1 mt-1">Start with a popular course</h2>
+                <p class="text-muted-2 mb-0">Hand-picked courses to build strong foundations.</p>
+            </div>
+            <a class="btn btn-outline-navy" th:href="@{/courses}">View all courses <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            <th:block th:each="course : ${featuredCourses}">
+                <div th:replace="~{fragments/course-card :: card(${course})}"></div>
+            </th:block>
+            <div th:if="${#lists.isEmpty(featuredCourses)}" class="col-12">
+                <div class="panel empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <p class="mb-0">No courses are published yet. Please check back soon.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <div class="panel p-4 p-lg-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-4">
+                    <span class="eyebrow">Everything you need</span>
+                    <h2 class="section-title h3 mt-2">Built for real learning, not just browsing.</h2>
+                    <p class="text-muted-2 mb-0">
+                        Each course combines reading material, downloadable resources, assessments and a
+                        discussion forum so you can learn by doing.
+                    </p>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 h-100 rounded-4 bg-light">
+                                <i class="bi bi-journal-check fs-4 text-gold"></i>
+                                <h6 class="fw-bold mt-2 mb-1">Structured lessons</h6>
+                                <p class="small text-muted-2 mb-0">Follow a clear path from fundamentals to project work.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 h-100 rounded-4 bg-light">
+                                <i class="bi bi-patch-question fs-4 text-gold"></i>
+                                <h6 class="fw-bold mt-2 mb-1">Quizzes & assignments</h6>
+                                <p class="small text-muted-2 mb-0">Practice with instant quiz results and instructor feedback.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 h-100 rounded-4 bg-light">
+                                <i class="bi bi-award fs-4 text-gold"></i>
+                                <h6 class="fw-bold mt-2 mb-1">Verifiable certificates</h6>
+                                <p class="small text-muted-2 mb-0">Download a PDF certificate and verify it with a unique ID.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 h-100 rounded-4 bg-light">
+                                <i class="bi bi-chat-square-text fs-4 text-gold"></i>
+                                <h6 class="fw-bold mt-2 mb-1">Course discussions</h6>
+                                <p class="small text-muted-2 mb-0">Ask questions and learn together with your peers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-5" th:if="${not #lists.isEmpty(categories)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <span class="eyebrow">Browse by topic</span>
+                <h2 class="section-title h4 mb-0 mt-1">Find your next skill</h2>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:each="cat : ${categories}" class="btn btn-light border rounded-pill px-3"
+               th:href="@{/courses(category=${cat})}" th:text="${cat}">Category</a>
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-8">
+                <div class="panel p-4 p-lg-5 d-flex flex-column flex-md-row align-items-md-center gap-4">
+                    <div class="stat-icon mb-0"><i class="bi bi-patch-check"></i></div>
+                    <div class="flex-grow-1">
+                        <h3 class="h5 fw-bold mb-1">Verify a CampusLearn certificate</h3>
+                        <p class="text-muted-2 mb-0">
+                            Employers and institutions can confirm a certificate using its unique certificate ID.
+                        </p>
+                    </div>
+                    <a class="btn btn-navy" th:href="@{/verify-certificate}">Verify now</a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="panel p-4 text-center">
+                    <div class="avatar avatar-lg mx-auto mb-2">CL</div>
+                    <h6 class="fw-bold mb-1">Ready to start?</h6>
+                    <p class="small text-muted-2">Create a free student account and enroll in minutes.</p>
+                    <a class="btn btn-gold w-100" th:href="@{/register}">Get started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

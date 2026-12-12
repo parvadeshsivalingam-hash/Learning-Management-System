@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${questionId == null ? 'New Question' : 'Edit Question'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/instructor/courses/{id}(id=${quiz.course.id})}" th:text="${quiz.course.title}">Course</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/instructor/quizzes/{id}(id=${quiz.id})}" th:text="${quiz.title}">Quiz</a></li>
+                    <li class="breadcrumb-item active" th:text="${questionId == null ? 'New question' : 'Edit question'}">Question</li>
+                </ol>
+            </nav>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h1 class="h4 fw-bold mb-0" th:text="${questionId == null ? 'Add a question' : 'Edit question'}">Question</h1>
+                    <span class="badge-soft" th:text="${quiz.title}">Quiz</span>
+                </div>
+                <div class="panel-body">
+                    <form th:action="${questionId == null ? '/instructor/quizzes/' + quiz.id + '/questions' : '/instructor/questions/' + questionId}"
+                          th:object="${questionForm}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="questionText">Question</label>
+                            <textarea class="form-control" id="questionText" rows="3" th:field="*{questionText}"
+                                      th:classappend="${#fields.hasErrors('questionText')} ? 'is-invalid'"
+                                      placeholder="Write a clear, single-answer question."></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('questionText')}" th:errors="*{questionText}"></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="optionA">Option A</label>
+                                <input class="form-control" id="optionA" type="text" th:field="*{optionA}"
+                                       th:classappend="${#fields.hasErrors('optionA')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('optionA')}" th:errors="*{optionA}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="optionB">Option B</label>
+                                <input class="form-control" id="optionB" type="text" th:field="*{optionB}"
+                                       th:classappend="${#fields.hasErrors('optionB')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('optionB')}" th:errors="*{optionB}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="optionC">Option C</label>
+                                <input class="form-control" id="optionC" type="text" th:field="*{optionC}"
+                                       th:classappend="${#fields.hasErrors('optionC')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('optionC')}" th:errors="*{optionC}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="optionD">Option D</label>
+                                <input class="form-control" id="optionD" type="text" th:field="*{optionD}"
+                                       th:classappend="${#fields.hasErrors('optionD')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('optionD')}" th:errors="*{optionD}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="correctOption">Correct option</label>
+                                <select class="form-select" id="correctOption" th:field="*{correctOption}">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="marks">Marks</label>
+                                <input class="form-control" id="marks" type="number" min="1" max="100" th:field="*{marks}"
+                                       th:classappend="${#fields.hasErrors('marks')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('marks')}" th:errors="*{marks}"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button class="btn btn-navy" type="submit">
+                                <i class="bi bi-check2 me-1"></i><span th:text="${questionId == null ? 'Add question' : 'Save question'}">Save</span>
+                            </button>
+                            <a class="btn btn-light border" th:href="@{/instructor/quizzes/{id}(id=${quiz.id})}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

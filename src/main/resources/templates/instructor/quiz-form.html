@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${quizId == null ? 'New Quiz' : 'Edit Quiz'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/instructor/courses/{id}(id=${course.id})}" th:text="${course.title}">Course</a></li>
+                    <li class="breadcrumb-item active" th:text="${quizId == null ? 'New quiz' : 'Edit quiz'}">Quiz</li>
+                </ol>
+            </nav>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h1 class="h4 fw-bold mb-0" th:text="${quizId == null ? 'Create a quiz' : 'Edit quiz'}">Quiz</h1>
+                    <span class="badge-soft" th:text="${course.title}">Course</span>
+                </div>
+                <div class="panel-body">
+                    <form th:action="${quizId == null ? '/instructor/courses/' + course.id + '/quizzes' : '/instructor/quizzes/' + quizId}"
+                          th:object="${quizForm}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Quiz title</label>
+                            <input class="form-control" id="title" type="text" th:field="*{title}"
+                                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                                   placeholder="e.g. Java & Spring Boot Fundamentals">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description">Instructions / description</label>
+                            <textarea class="form-control" id="description" rows="3" th:field="*{description}"
+                                      placeholder="What is covered? Any rules for students?"></textarea>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="durationMinutes">Duration (minutes)</label>
+                                <input class="form-control" id="durationMinutes" type="number" min="1" max="300"
+                                       th:field="*{durationMinutes}"
+                                       th:classappend="${#fields.hasErrors('durationMinutes')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></div>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="published" th:field="*{published}">
+                                    <label class="form-check-label" for="published">Publish immediately</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border small mt-4">
+                            <i class="bi bi-info-circle text-gold me-1"></i>
+                            After saving, add questions and marks. A quiz can only be published when it has at least one question.
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-navy" type="submit">
+                                <i class="bi bi-check2 me-1"></i><span th:text="${quizId == null ? 'Create quiz' : 'Save changes'}">Save</span>
+                            </button>
+                            <a class="btn btn-light border" th:href="@{/instructor/courses/{id}(id=${course.id})}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Instructor Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="avatar avatar-lg" th:text="${currentUser.initials}">PS</span>
+            <div>
+                <span class="eyebrow">Instructor dashboard</span>
+                <h1 class="section-title h3 mb-0 mt-1">Hello, <span th:text="${currentUser.fullName}">Instructor</span></h1>
+            </div>
+        </div>
+        <a class="btn btn-navy" th:href="@{/instructor/courses/new}"><i class="bi bi-plus-lg me-2"></i>New course</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-journal-text"></i></div>
+                <div class="stat-value" th:text="${stats.courses}">0</div>
+                <div class="stat-label">Courses created</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+                <div class="stat-value" th:text="${stats.students}">0</div>
+                <div class="stat-label">Unique students</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-inbox"></i></div>
+                <div class="stat-value" th:text="${stats.pendingSubmissions}">0</div>
+                <div class="stat-label">Submissions to grade</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-patch-question"></i></div>
+                <div class="stat-value" th:text="${stats.quizAttempts}">0</div>
+                <div class="stat-label">Quiz attempts</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2"
+         th:if="${stats.pendingSubmissions > 0}">
+        <span><i class="bi bi-exclamation-circle me-2"></i>
+            You have <strong th:text="${stats.pendingSubmissions}">0</strong> submission(s) waiting to be graded.</span>
+        <a class="btn btn-sm btn-outline-dark" th:href="@{/instructor/courses}">Open my courses</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-journal-bookmark text-gold me-2"></i>My courses</h2>
+                    <a class="small fw-semibold" th:href="@{/instructor/courses}">Manage all</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr><th>Course</th><th>Students</th><th>Content</th><th>Status</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="course : ${courses}">
+                            <td>
+                                <div class="fw-semibold small" th:text="${course.title}">Course</div>
+                                <div class="text-muted-2" style="font-size: .74rem;"
+                                     th:text="${course.category} + ' · ' + ${course.level}">Category</div>
+                            </td>
+                            <td class="small" th:text="${studentCounts[course.id]}">0</td>
+                            <td class="small text-muted-2">
+                                <span th:text="${lessonCounts[course.id]}">0</span> lessons ·
+                                <span th:text="${quizCounts[course.id]}">0</span> quizzes
+                            </td>
+                            <td>
+                                <span class="badge-soft" th:classappend="${course.published} ? 'badge-soft-success' : 'badge-soft-gold'"
+                                      th:text="${course.published ? 'Published' : 'Draft'}">Draft</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-navy" th:href="@{/instructor/courses/{id}(id=${course.id})}">Manage</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(courses)}">
+                            <td colspan="5" class="text-center text-muted-2 py-4">You have not created a course yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel mb-4">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-lightning-charge text-gold me-2"></i>Teaching snapshot</h2>
+                </div>
+                <div class="panel-body d-grid gap-3 small">
+                    <div class="d-flex justify-content-between"><span class="text-muted-2">Published courses</span><strong th:text="${stats.publishedCourses}">0</strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted-2">Lessons authored</span><strong th:text="${stats.lessons}">0</strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted-2">Quizzes</span><strong th:text="${stats.quizzes}">0</strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted-2">Assignments</span><strong th:text="${stats.assignments}">0</strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted-2">Discussions</span><strong th:text="${stats.discussions}">0</strong></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="stat-icon"><i class="bi bi-signpost-split"></i></div>
+                    <h3 class="h6 fw-bold">Publishing workflow</h3>
+                    <p class="small text-muted-2 mb-3">Create your course as a draft, add content and request admin review. Once approved, it appears in the public catalog.</p>
+                    <a class="btn btn-outline-navy w-100" th:href="@{/instructor/courses/new}">Create a draft course</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

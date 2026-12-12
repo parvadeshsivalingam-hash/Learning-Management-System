@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${quiz.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a th:href="@{/instructor/courses/{id}(id=${course.id})}" th:text="${course.title}">Course</a></li>
+            <li class="breadcrumb-item active" th:text="${quiz.title}">Quiz</li>
+        </ol>
+    </nav>
+
+    <div class="panel p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="badge-soft" th:classappend="${quiz.published} ? 'badge-soft-success' : 'badge-soft-gold'"
+                          th:text="${quiz.published ? 'Published' : 'Draft'}">Draft</span>
+                    <span class="badge-soft" th:text="${quiz.durationMinutes} + ' minutes'">15 minutes</span>
+                    <span class="badge-soft" th:text="${totalMarks} + ' total marks'">0 marks</span>
+                </div>
+                <h1 class="section-title h2 mb-2" th:text="${quiz.title}">Quiz</h1>
+                <p class="text-muted-2 mb-0" th:text="${quiz.description}">Description</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-navy" th:href="@{/instructor/quizzes/{id}/edit(id=${quiz.id})}">
+                    <i class="bi bi-pencil me-1"></i>Edit quiz
+                </a>
+                <form th:action="@{/instructor/quizzes/{id}/toggle(id=${quiz.id})}" method="post">
+                    <button class="btn" th:classappend="${quiz.published} ? 'btn-outline-danger' : 'btn-gold'" type="submit">
+                        <i class="bi me-1" th:classappend="${quiz.published} ? 'bi-eye-slash' : 'bi-send'"></i>
+                        <span th:text="${quiz.published ? 'Unpublish' : 'Publish'}">Publish</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-list-ol text-gold me-2"></i>Questions</h2>
+                    <a class="btn btn-sm btn-navy" th:href="@{/instructor/quizzes/{id}/questions/new(id=${quiz.id})}">
+                        <i class="bi bi-plus-lg me-1"></i>Add question
+                    </a>
+                </div>
+                <div class="alert alert-warning m-3 mb-0" th:if="${#lists.isEmpty(questions)}">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    This quiz has no questions. Add at least one before publishing.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>#</th><th>Question</th><th>Answer</th><th>Marks</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="q, stat : ${questions}">
+                            <td class="text-muted-2" th:text="${stat.count}">1</td>
+                            <td>
+                                <div class="small fw-semibold" th:text="${q.questionText}">Question</div>
+                                <div class="text-muted-2" style="font-size: .72rem;">
+                                    A) <span th:text="${q.optionA}"></span> ·
+                                    B) <span th:text="${q.optionB}"></span> ·
+                                    C) <span th:text="${q.optionC}"></span> ·
+                                    D) <span th:text="${q.optionD}"></span>
+                                </div>
+                            </td>
+                            <td><span class="badge-soft badge-soft-success" th:text="${q.correctOption}">A</span></td>
+                            <td class="small" th:text="${q.marks}">1</td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    <a class="btn btn-sm btn-light border" th:href="@{/instructor/questions/{id}/edit(id=${q.id})}"><i class="bi bi-pencil"></i></a>
+                                    <form th:action="@{/instructor/questions/{id}/delete(id=${q.id})}" method="post"
+                                          data-confirm="Delete this question?">
+                                        <button class="btn btn-sm btn-light border text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(questions)}">
+                            <td colspan="5" class="text-center text-muted-2 py-4">No questions yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-bar-chart text-gold me-2"></i>Attempts</h2>
+                    <span class="badge-soft" th:text="${#lists.size(attempts)}">0</span>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:each="attempt : ${attempts}" class="list-group-item">
+                        <div class="d-flex justify-content-between gap-2">
+                            <div class="small fw-semibold" th:text="${attempt.student.fullName}">Student</div>
+                            <span class="badge-soft" th:classappend="${attempt.passed} ? 'badge-soft-success' : 'badge-soft-danger'"
+                                  th:text="${attempt.percentage} + '%'">0%</span>
+                        </div>
+                        <div class="text-muted-2" style="font-size: .72rem;"
+                             th:text="${attempt.score} + '/' + ${attempt.totalMarks} + ' marks · ' + ${#temporals.format(attempt.submittedAt, 'dd MMM yyyy')}">Score</div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(attempts)}" class="empty-state py-4">
+                        <i class="bi bi-hourglass"></i>
+                        <p class="mb-0 small">No submitted attempts yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

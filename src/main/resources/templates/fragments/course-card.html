@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="card(course)" class="col">
+    <div class="course-card">
+        <a th:href="@{/courses/{id}(id=${course.id})}" class="d-block text-decoration-none">
+            <div class="course-thumb" th:classappend="${'alt-' + (course.id % 4 + 1)}">
+                <i class="bi bi-book-half"></i>
+            </div>
+        </a>
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <span class="badge-soft" th:text="${course.category}">Category</span>
+                <span class="badge-soft badge-soft-gold" th:text="${course.level}">Level</span>
+            </div>
+            <a th:href="@{/courses/{id}(id=${course.id})}" class="course-title h6 mb-2"
+               th:text="${course.title}">Course title</a>
+            <p class="small text-muted-2 flex-grow-1 mb-3"
+               th:text="${#strings.abbreviate(course.description, 120)}">Description</p>
+            <div class="d-flex align-items-center justify-content-between small text-muted-2">
+                <span><i class="bi bi-clock me-1"></i><span th:text="${course.durationHours}">0</span> hours</span>
+                <span><i class="bi bi-person me-1"></i><span th:text="${course.instructor.fullName}">Instructor</span></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verify Certificate')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="text-center mb-4">
+                <span class="eyebrow">Public verification</span>
+                <h1 class="section-title h2 mt-2 mb-2">Verify a certificate</h1>
+                <p class="text-muted-2 mb-0">Enter the certificate ID printed on a CampusLearn certificate.</p>
+            </div>
+
+            <div class="panel p-4 mb-4">
+                <form method="get" th:action="@{/verify-certificate}" class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label" for="number">Certificate ID</label>
+                        <input class="form-control" id="number" name="number" th:value="${number}"
+                               placeholder="CL-2026-XXXXXXXX" autocomplete="off">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-navy w-100" type="submit"><i class="bi bi-search me-1"></i>Verify</button>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${verifyError}" class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${verifyError}">Not found</span>
+            </div>
+
+            <div th:if="${certificate != null}" class="panel p-4 border-success-subtle">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="stat-icon mb-0 bg-success-subtle text-success"><i class="bi bi-patch-check-fill"></i></div>
+                    <div>
+                        <h2 class="h5 fw-bold mb-0">Certificate verified</h2>
+                        <div class="small text-muted-2">This certificate was issued by CampusLearn LMS.</div>
+                    </div>
+                </div>
+                <div class="row g-3 small">
+                    <div class="col-sm-6">
+                        <div class="text-muted-2">Student</div>
+                        <div class="fw-bold" th:text="${certificate.student.fullName}">Student</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted-2">Course</div>
+                        <div class="fw-bold" th:text="${certificate.course.title}">Course</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted-2">Instructor</div>
+                        <div class="fw-bold" th:text="${certificate.course.instructor.fullName}">Instructor</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted-2">Issued on</div>
+                        <div class="fw-bold" th:text="${#temporals.format(certificate.issuedAt, 'dd MMMM yyyy')}">Date</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="text-muted-2">Certificate ID</div>
+                        <code th:text="${certificate.certificateNumber}">CL-2026-XXXXXXXX</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a class="small text-muted-2" th:href="@{/}"><i class="bi bi-arrow-left me-1"></i>Back to home</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

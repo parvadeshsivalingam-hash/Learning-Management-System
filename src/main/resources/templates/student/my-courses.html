@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Learning')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="eyebrow">My learning</span>
+            <h1 class="section-title h2 mb-1 mt-1">Your courses</h1>
+            <p class="text-muted-2 mb-0">Pick up where you left off and keep your streak going.</p>
+        </div>
+        <a class="btn btn-navy" th:href="@{/courses}"><i class="bi bi-plus-lg me-2"></i>Find a course</a>
+    </div>
+
+    <div class="row g-4">
+        <div th:each="enrollment : ${enrollments}" class="col-md-6 col-xl-4">
+            <div class="course-card h-100">
+                <div class="course-thumb" th:classappend="${'alt-' + (enrollment.course.id % 4 + 1)}">
+                    <i class="bi bi-journal-bookmark"></i>
+                    <span class="badge-soft badge-soft-gold position-absolute top-0 end-0 m-3"
+                          th:text="${enrollment.course.level}">Level</span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="small text-muted-2 mb-2" th:text="${enrollment.course.category}">Category</div>
+                    <a class="course-title h6 mb-3" th:href="@{/student/courses/{id}(id=${enrollment.course.id})}"
+                       th:text="${enrollment.course.title}">Course</a>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted-2">Progress</span>
+                        <strong th:text="${enrollment.progress} + '%'">0%</strong>
+                    </div>
+                    <div class="progress mb-3" style="height: 7px;">
+                        <div class="progress-bar" th:classappend="${enrollment.progress >= 100} ? 'gold' : ''"
+                             th:style="'width:' + ${enrollment.progress} + '%'"></div>
+                    </div>
+                    <div class="mt-auto d-flex gap-2">
+                        <a class="btn btn-sm btn-navy flex-grow-1" th:href="@{/student/courses/{id}(id=${enrollment.course.id})}">
+                            <span th:text="${enrollment.progress >= 100 ? 'Review course' : 'Continue'}">Continue</span>
+                        </a>
+                        <a th:if="${enrollment.progress >= 100}" class="btn btn-sm btn-outline-navy"
+                           th:href="@{/student/certificates}" title="Certificates"><i class="bi bi-award"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(enrollments)}" class="col-12">
+            <div class="panel empty-state">
+                <i class="bi bi-journal-plus"></i>
+                <h4 class="h5 fw-bold">Your learning journey starts here</h4>
+                <p>Enroll in a course to see it on this page.</p>
+                <a class="btn btn-gold" th:href="@{/courses}">Browse the catalog</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submissions')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a th:href="@{/instructor/courses/{id}(id=${course.id})}" th:text="${course.title}">Course</a></li>
+            <li class="breadcrumb-item active">Submissions</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="eyebrow">Assignment</span>
+            <h1 class="section-title h2 mb-1 mt-1" th:text="${assignment.title}">Assignment</h1>
+            <p class="text-muted-2 mb-0">
+                Due <span th:text="${#temporals.format(assignment.dueDate, 'dd MMM yyyy, HH:mm')}">date</span> ·
+                Maximum <span th:text="${assignment.maxMarks}">100</span> marks
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-light border" th:href="@{/instructor/assignments/{id}/edit(id=${assignment.id})}">
+                <i class="bi bi-pencil me-1"></i>Edit assignment
+            </a>
+            <a class="btn btn-outline-navy" th:href="@{/instructor/courses/{id}(id=${course.id})}">Back to course</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-inbox text-gold me-2"></i>Student submissions</h2>
+            <span class="badge-soft" th:text="${#lists.size(submissions)} + ' total'">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Student</th><th>File</th><th>Submitted</th><th>Marks</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="submission : ${submissions}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar avatar-sm" th:text="${submission.student.initials}">AS</span>
+                            <div>
+                                <div class="fw-semibold small" th:text="${submission.student.fullName}">Student</div>
+                                <div class="text-muted-2" style="font-size: .72rem;" th:text="${submission.student.email}">Email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <a class="small" th:href="@{/files/submissions/{id}(id=${submission.id})}">
+                            <i class="bi bi-download me-1"></i><span th:text="${submission.fileName}">File</span>
+                        </a>
+                        <div class="text-muted-2" style="font-size: .72rem;" th:text="${submission.readableSize}">Size</div>
+                    </td>
+                    <td class="small text-muted-2" th:text="${#temporals.format(submission.submittedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                    <td>
+                        <strong th:if="${submission.graded}" th:text="${submission.marks} + '/' + ${assignment.maxMarks}">0/100</strong>
+                        <span th:unless="${submission.graded}" class="text-muted-2">—</span>
+                    </td>
+                    <td>
+                        <span class="badge-soft" th:classappend="${submission.graded} ? 'badge-soft-success' : 'badge-soft-gold'"
+                              th:text="${submission.graded ? 'Graded' : 'Pending'}">Pending</span>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-navy" th:href="@{/instructor/submissions/{id}/grade(id=${submission.id})}">
+                            <i class="bi bi-check2-square me-1"></i><span th:text="${submission.graded ? 'Update grade' : 'Grade'}">Grade</span>
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(submissions)}">
+                    <td colspan="6" class="text-center text-muted-2 py-4">No students have submitted this assignment yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

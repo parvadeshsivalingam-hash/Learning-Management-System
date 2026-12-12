@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="eyebrow">Inbox</span>
+            <h1 class="section-title h2 mb-1 mt-1">Notifications</h1>
+            <p class="text-muted-2 mb-0">Enrollment updates, announcements, grades and certificates.</p>
+        </div>
+        <form th:action="@{/notifications/read-all}" method="post">
+            <button class="btn btn-outline-navy" type="submit"><i class="bi bi-check2-all me-1"></i>Mark all as read</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="list-group list-group-flush">
+            <a th:each="notification : ${notifications}"
+               class="list-group-item list-group-item-action d-flex gap-3 align-items-start"
+               th:href="${notification.link != null ? notification.link : '/notifications'}">
+                <div class="stat-icon mb-0" th:classappend="${notification.read} ? 'bg-light' : ''">
+                    <i class="bi" th:classappend="${notification.read} ? 'bi-envelope-open' : 'bi-envelope-fill'"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold small" th:text="${notification.message}">Notification</div>
+                    <div class="text-muted-2" style="font-size: .75rem;"
+                         th:text="${#temporals.format(notification.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                </div>
+                <span class="badge-soft badge-soft-gold" th:if="${not notification.read}">New</span>
+            </a>
+            <div th:if="${#lists.isEmpty(notifications)}" class="empty-state">
+                <i class="bi bi-bell-slash"></i>
+                <h5 class="fw-bold">You are all caught up</h5>
+                <p class="mb-0">New activity will appear here.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

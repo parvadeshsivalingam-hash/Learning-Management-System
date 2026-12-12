@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Certificates')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="eyebrow">Achievements</span>
+            <h1 class="section-title h2 mb-1 mt-1">My certificates</h1>
+            <p class="text-muted-2 mb-0">Each certificate has a unique ID that anyone can verify.</p>
+        </div>
+        <a class="btn btn-outline-navy" th:href="@{/verify-certificate}"><i class="bi bi-patch-check me-1"></i>Verify a certificate</a>
+    </div>
+
+    <div class="row g-4">
+        <div th:each="certificate : ${certificates}" class="col-md-6">
+            <div class="certificate-preview h-100">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="brand-mark">C</span>
+                        <div>
+                            <div class="fw-bold">CampusLearn</div>
+                            <div class="text-muted-2" style="font-size: .7rem; letter-spacing: .12em;">CERTIFICATE OF COMPLETION</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-award fs-3 text-gold"></i>
+                </div>
+                <p class="small text-muted-2 mb-1">This certifies that</p>
+                <h3 class="h5 fw-bold mb-1" th:text="${certificate.student.fullName}">Student</h3>
+                <p class="small text-muted-2 mb-1">successfully completed</p>
+                <div class="fw-bold mb-3" th:text="${certificate.course.title}">Course</div>
+                <div class="d-flex flex-wrap justify-content-between gap-2 small text-muted-2 mb-3">
+                    <span>Issued <span th:text="${#temporals.format(certificate.issuedAt, 'dd MMM yyyy')}">date</span></span>
+                    <span th:text="${certificate.certificateNumber}">ID</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-gold flex-grow-1" th:href="@{/student/certificates/{id}/download(id=${certificate.id})}">
+                        <i class="bi bi-download me-1"></i>Download PDF
+                    </a>
+                    <a class="btn btn-light border" target="_blank"
+                       th:href="@{/verify-certificate(number=${certificate.certificateNumber})}" title="Verify">
+                        <i class="bi bi-patch-check"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(certificates)}" class="col-12">
+            <div class="panel empty-state">
+                <i class="bi bi-award"></i>
+                <h4 class="h5 fw-bold">No certificates yet</h4>
+                <p>Complete all lessons in a course to unlock your certificate.</p>
+                <a class="btn btn-navy" th:href="@{/student/courses}">View my courses</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

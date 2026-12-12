@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="login-wrap">
+    <div class="w-100" style="max-width: 520px;">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <div class="avatar avatar-lg mx-auto mb-3">CL</div>
+                <h1 class="h3 fw-bold mb-1">Create your student account</h1>
+                <p class="text-muted-2 small mb-0">Start learning in less than a minute.</p>
+            </div>
+
+            <form th:action="@{/register}" th:object="${registerForm}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="fullName">Full name</label>
+                    <input class="form-control" id="fullName" type="text" th:field="*{fullName}"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" placeholder="Your full name">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email address</label>
+                    <input class="form-control" id="email" type="email" th:field="*{email}"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" placeholder="you@example.com">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" id="password" type="password" th:field="*{password}"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" placeholder="At least 6 characters">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="confirmPassword">Confirm password</label>
+                        <input class="form-control" id="confirmPassword" type="password" th:field="*{confirmPassword}"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'" placeholder="Repeat password">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+                <div class="form-text mt-3">
+                    Student accounts can browse, enroll, take quizzes, submit assignments and earn certificates.
+                </div>
+                <button class="btn btn-navy w-100 mt-3" type="submit">Create account</button>
+            </form>
+
+            <p class="text-center small text-muted-2 mt-4 mb-0">
+                Already have an account? <a class="fw-semibold" th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+        <p class="text-center small text-muted-2 mt-3 mb-0">
+            <a th:href="@{/}"><i class="bi bi-arrow-left me-1"></i>Back to home</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
